@@ -171,6 +171,7 @@ genrank-daegu-pins/
 - JS 끔 상태에서 `두산동` 칩 클릭 → `/dong/두산동` 고정 페이지로 이동 확인.
 - 수집·매칭: GenRank 89업종 267항목(대구) + 35업종 105항목(수성구) = 372항목 / 고유 장소명 342개, 251개 주소·동·좌표 확인(73.4%).
 - 5회 교차 검수(2026-12-30): 회차별 발견·수정은 `docs/review-log.md`. 5차 검수에서 결함 0건.
+- **라이브 검증 (Render, https://genrank-daegu-pins.onrender.com)**: `/`·`/healthz`·`/robots.txt`·`/sitemap.xml`·`/about`·`/dong`·`/c`·`/c/places-cafes`·`/dong/범어3동`·`/dong/봉덕1동`·`/dong/두산동`·`/dong/대명동`·`/api/dong/두산동.json`·`/dong/두산동/remind.ics`·`og:image` PNG 3종 모두 HTTP 200, 없는 주소 404. canonical·`og:image`·sitemap 248 URL 전부 `https://` 공개 주소. 라이브 Playwright(390×844): 핀 70·가로 넘침 0·범어3동 탭 → 도장 5·콘솔 오류 0.
 
 ## 9. 한계
 

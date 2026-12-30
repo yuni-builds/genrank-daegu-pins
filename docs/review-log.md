@@ -73,3 +73,19 @@
 | 4-6 | 상투어·개인정보·API 키 흔적 점검 | `한눈에·AI 기반·인사이트·스마트한` 0건, 실명·소속·계정·API 키 접두사 0건(`tests` 자동 검사 포함) |
 
 결과: `pytest` 26 passed.
+
+---
+
+## 5차 — 최종 회귀·라이브 검증 (재검수)
+
+점검: 전체 `pytest`, Playwright 390·320px 전 페이지 유형, 정적 폴백 export, 렌더링 녹화 프레임 눈 검토, GitHub push·Render 배포 후 라이브 전 경로.
+
+| # | 발견 | 수정 |
+|---|---|---|
+| 5-1 | `test_snapshot_contains_no_api_key` 실패 — 4차에서 `docs/review-log.md`에 API 키 접두사 문자열을 그대로 적어 자체 검사에 걸림 | 문구를 “API 키 접두사”로 바꿔 재통과(테스트는 그대로) |
+| 5-2 | 영상 녹화 프레임 검토 중, 동을 바꿔도 이전 동 핀의 상세 카드가 패널에 남아 있음(예: 두산동 핀 상세 → 범어3동 선택 뒤에도 테라스 수성 카드) | `applyView()`에서 동 변경 시 `#pin-detail` 닫기 → 재녹화로 확인 |
+| 5-3 | 320px `/about` 가로 넘침(3차 수정분)이 실제 브라우저에서 0인지 미확인 | `ui_check.py`에 320px `/about`·`/c`·`/c/<key>`·`/dong/<동>` 넘침 항목 추가 → 모두 0px |
+| 5-4 | 배포 후 라이브 주소 검증 | Render Web Service `genrank-daegu-pins`(srv-dcq8c75g1s2s73fgngog) 생성·Live. `/`, `/healthz`, `/robots.txt`, `/sitemap.xml`, `/about`, `/dong`, `/c`, `/c/places-cafes`, `/dong/범어3동`, `/dong/봉덕1동`, `/dong/두산동`, `/dong/대명동`, `/api/dong/두산동.json`, `/dong/두산동/remind.ics`, `og:image` 3종 = 전부 200, `/no-such-page` = 404, canonical·og:image·sitemap 모두 https, healthz `{"ok":true,"pins":89,"week":"2026-53 주"}`, 라이브 Playwright 핀 70·범어3동 도장 5·넘침 0·콘솔 오류 0 |
+| 5-5 | 최종 회귀 | `pytest` **26 passed**, `ui_check.py` 전 항목 통과(넘침 0·지도 첫 화면 265px·로딩/오류/빈 결과·복사·.ics 200·최근 동 칩·업종 89링크·320px 4개 페이지 0px), `export_static.py` 248페이지 |
+
+**5차 결함: 0건.**
