@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero">
+  <p class="kicker">GenRank 지역 지수 {{ week }} · 실측</p>
+  <h1>AI가 아는 대구는<br>수성구뿐</h1>
+  <p class="lede">대구에서 “동네 미용실·치과 어디 가지?” 하고 AI에게 묻기 직전,
+  대구 <strong>89개 업종</strong>에서 AI가 1위로 부른 <strong>89곳</strong>을 지도에 핀으로 꽂았습니다.
+  동을 누르면 그 동의 핀만 남고 <em>“이 동에서 AI가 부른 1위: N곳”</em> 도장이 찍힙니다.</p>
+</section>
+
+<section class="map-sec" aria-labelledby="map-title">
+  <div class="sec-head">
+    <h2 id="map-title">대구 지도에 1위 핀 꽂기</h2>
+    <p class="map-stat"><strong>{{ facts.top2_t1_share }}%</strong>가 중구·수성구 — 위치 확인 {{ facts.t1_matched }}곳 중 {{ facts.top2_t1 }}곳(중구 {{ facts.jung.count }}·수성구 {{ facts.suseong.count}}) <a class="deeplink" href="{{ genrank_daegu }}" target="_blank" rel="noopener">GenRank 대구 원문({{ week }})</a></p>
+    <p class="sec-sub">위치 확인 {{ facts.t1_matched }}곳 중 지도 안 {{ pins|selectattr('x')|list|length }}곳(지도 밖 군위·경산은 아래). 핀을 누르면 업종·점수·GenRank 원문이 열립니다.
+    <button type="button" class="link-btn" id="toggle-extra" aria-pressed="false">1~3위까지 펼치기</button></p>
+  </div>
+
+  <div class="map-wrap">
+    <svg id="map" viewBox="0 0 {{ map_w }} {{ map_h }}" role="img" aria-label="대구 지도 위 AI 1위 핀 {{ pins|selectattr('x')|list|length }}곳" tabindex="0">
+      <rect class="sheet" x="0" y="0" width="{{ map_w }}" height="{{ map_h }}" rx="6"></rect>
+      <g class="districts" aria-hidden="true">
+        {% for d in district_labels %}
+        <text class="dist-label" x="{{ d.x }}" y="{{ d.y }}">{{ d.name }}</text>
+        {% endfor %}
+      </g>
+      <g class="lines" aria-hidden="true">
+        {% for line, sts in lines.items() %}
+        <polyline class="line line-{{ line }}" points="{% for s in sts %}{{ s.x }},{{ s.y }} {% endfor %}" data-line="{{ line }}"></polyline>
+        {% endfor %}
+      </g>
+      <g class="stations" aria-hidden="true">
+        {% for s in stations %}
+        <circle class="station" cx="{{ s.x }}" cy="{{ s.y }}" r="7" data-line="{{ s.line }}"><title>{{ s.name }}역 ({{ s.line }}호선)</title></circle>
+        {% endfor %}
+        {% for s in stations if s.name in ['반월당','범어','수성구청','동대구역','수성못','중앙로'] %}
+        <text class="station-label" x="{{ s.x + 14 }}" y="{{ s.y - 12 }}">{{ s.name }}</text>
+        {% endfor %}
+      </g>
+      <g class="extra-layer" id="extra-layer" hidden>
+        {% for p in extra_pins %}
+        <g class="pin pin-r{{ p.rank }}" data-pin-id="{{ p.id }}" data-rank="{{ p.rank }}"
+           data-dong="{{ p.dong }}" data-district="{{ p.district }}"
+           data-category="{{ p.category }}" data-name="{{ p.name }}" data-score="{{ '%.1f'|format(p.score) }}"
+           data-entity-url="{{ p.entity_url }}" data-category-url="{{ p.category_url }}"
+           data-address="{{ p.address }}"
+           tabindex="0" role="button" aria-label="{{ p.rank }}위 {{ p.category }} {{ p.name }}">
+          <title>{{ p.rank }}위 {{ p.category }} — {{ p.name }} ({{ p.score }})</title>
+          <circle cx="{{ p.x }}" cy="{{ p.y }}" r="11"></circle>
+        </g>
+        {% endfor %}
+      </g>
+      <g class="pins-layer" id="pins-layer">
+        {% for p in pins if p.x is not none %}
+        <g class="pin pin-r1" data-pin-id="{{ p.id }}" data-rank="1"
+           data-dong="{{ p.dong or '' }}" data-district="{{ p.district or '' }}"
+           data-category="{{ p.category }}" data-name="{{ p.name }}" data-score="{{ '%.1f'|format(p.score) }}"
+           data-entity-url="{{ p.entity_url }}" data-category-url="{{ p.category_url }}"
+           data-address="{{ p.address }}"
+           tabindex="0" role="button"
+           aria-label="1위 {{ p.category }} {{ p.name }}"
+           style="--i:{{ p.i }}">
+          <title>1위 {{ p.category }} — {{ p.name }} ({{ p.score }})</title>
+          <circle class="pin-dot" cx="{{ p.x }}" cy="{{ p.y }}" r="16"></circle>
+          <circle class="pin-ring" cx="{{ p.x }}" cy="{{ p.y }}" r="27"></circle>
+        </g>
+        {% endfor %}
+      </g>
+      <g class="dong-layer" id="dong-layer" aria-hidden="true"></g>
+    </svg>
+
+    <div class="map-side">
+      <div class="stamp-wrap" aria-live="polite">
+        <div class="stamp is-total" id="stamp" data-count="{{ facts.t1_matched }}">
+          <span class="stamp-small" id="stamp-small">대구 89개 업종 1위</span>
+          <span class="stamp-num"><strong id="stamp-count">{{ facts.t1_matched }}</strong><span class="stamp-unit">곳</span></span>
+          <span class="stamp-dong" id="stamp-dong">동을 누르면 도장</span>
+        </div>
+        <p class="stamp-note" id="stamp-note">위치를 확인한 1위 기준 · {{ week }} · 동을 누르면 그 동의 핀만 남고 도장이 찍힙니다.<br><a href="{{ genrank_daegu }}" target="_blank" rel="noopener">GenRank 대구 89개 업종 원문</a></p>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite" hidden>
+        <p class="status-loading" id="status-loading" hidden>핀을 이 동으로 옮기는 중…</p>
+        <div class="status-error" id="status-error" hidden>
+          <p><strong>동 정보를 불러오지 못했습니다.</strong> 서버 응답이 늦거나 끊겼습니다. 아래에서 다시 시도하거나, 이 동의 고정 페이지로 이동해 주세요.</p>
+          <p><button type="button" class="btn" id="retry-btn">다시 시도</button> <a class="link-inline" id="error-dong-link" href="/dong/{{ default_dong }}">이 동 페이지 열기</a></p>
+        </div>
+      </div>
+
+      <div class="pin-detail" id="pin-detail" hidden>
+        <p class="pd-kicker" id="pd-kicker"></p>
+        <h3 class="pd-name" id="pd-name"></h3>
+        <p class="pd-meta" id="pd-meta"></p>
+        <p class="pd-links" id="pd-links"></p>
+      </div>
+    </div>
+  </div>
+
+  {% if out_pins %}
+  <p class="out-note">지도 밖(군위·경산) 1위: {% for o in out_pins %}<a href="{{ o.entity_url }}" target="_blank" rel="noopener">{{ o.name }}</a> <span class="out-meta">{{ o.category }} · {{ o.district }} {{ o.dong }}</span>{% if not loop.last %} / {% endif %}{% endfor %} — <a href="{{ out_pins[0].category_url }}" target="_blank" rel="noopener">업종 원문</a></p>
+  {% endif %}
+
+  <div class="legend" aria-hidden="true">
+    <span class="lg"><i class="lg-dot lg-r1"></i>1위 핀</span>
+    <span class="lg"><i class="lg-dot lg-r23"></i>2~3위 핀</span>
+    <span class="lg"><i class="lg-line"></i>도시철도 1·2·3호선</span>
+    <span class="lg"><i class="lg-station"></i>역</span>
+  </div>
+</section>
+
+<section class="facts-sec" aria-labelledby="facts-title">
+  <div class="sec-head">
+    <h2 id="facts-title">이 서비스가 아니면 모를 숫자 셋</h2>
+    <p class="sec-sub">GenRank 지역 지수 {{ week }} 실측 · 위치를 공공데이터로 맞춘 곳만 셈에 넣었습니다.</p>
+  </div>
+  <div class="facts" aria-label="핵심 실측 숫자">
+    <div class="fact">
+      <div class="fact-num">{{ facts.top2_t1_share }}%</div>
+      <p class="fact-txt">AI 1위 <strong>{{ facts.top2_t1 }}곳</strong>(위치 확인 {{ facts.t1_matched }}곳)이 <strong>중구 {{ facts.jung.count }}곳·수성구 {{ facts.suseong.count }}곳</strong>에 몰려 있습니다. 나머지 대구 7개 구·군({{ facts.rest_daegu_t1 }}곳)과 대구 밖 {{ facts.outside_names|join('·') }} {{ facts.outside_t1 }}곳을 다 합쳐도 {{ 100 - facts.top2_t1_share }}%입니다.
+      <a class="deeplink" href="{{ genrank_daegu }}" target="_blank" rel="noopener">GenRank 대구 원문({{ week }})</a></p>
+    </div>
+    <div class="fact">
+      <div class="fact-num">{{ facts.top2_t3_share }}%</div>
+      <p class="fact-txt">1~3위 <strong>{{ facts.t3_matched }}곳</strong>(전체 {{ facts.t3_total }}곳 중 위치 확인)도 <strong>중구 {{ facts.jung3.count }}곳·수성구 {{ facts.suseong3.count }}곳</strong>에 쏠려 있습니다. 남구는 {{ facts.namgu.count }}곳, 서구는 {{ facts.seogu.count }}곳입니다.
+      <a class="deeplink" href="{{ genrank_daegu }}" target="_blank" rel="noopener">업종별 1~3위 보기</a></p>
+    </div>
+    <div class="fact">
+      <div class="fact-num">100%</div>
+      <p class="fact-txt">수성구 1위 {{ facts.suseong_t1_matched }}곳(위치 확인)은 <strong>전부 수성구</strong>에 있고, 가장 많은 동은 <strong>범어3동({{ facts.beomeo3 }}곳)</strong>입니다. 대구 89개 업종 중 수성구에서 따로 묻는 업종은 <strong>{{ facts.suseong_cats }}개({{ facts.suseong_cat_share }}%)</strong>뿐입니다.
+      <a class="deeplink" href="{{ genrank_suseong }}" target="_blank" rel="noopener">GenRank 수성구 원문({{ week }})</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="dong-sec" aria-labelledby="dong-title">
+  <div class="sec-head">
+    <h2 id="dong-title">동을 고르세요</h2>
+    <p class="sec-sub">이사 갈 동네 <strong>두산동</strong>을 먼저 찍어 두었습니다. 동 이름을 누르면 지도 핀이 그 동만 남습니다.</p>
+  </div>
+
+  <div class="chips" id="dong-chips" role="group" aria-label="1위 핀이 있는 동">
+    <a class="chip chip-my" href="/dong/두산동" data-dong="두산동">두산동<span class="chip-n">{{ default_view.top1_count if default_view else 0 }}</span></a>
+    {% for d in top_dongs if d.dong != '두산동' %}
+    <a class="chip" href="/dong/{{ d.dong }}" data-dong="{{ d.dong }}">{{ d.dong }}<span class="chip-n">{{ d.top1_count }}</span></a>
+    {% endfor %}
+  </div>
+
+  <details class="dong-all">
+    <summary>대구 150개 행정동 전체 보기 (구별)</summary>
+    {% for district, rows in dong_groups %}
+    <div class="dg-row">
+      <span class="dg-name">{{ district }}</span>
+      <span class="dg-list">
+        {% for d in rows %}<a class="dg-link{% if d.top1_count %} has{% endif %}" href="/dong/{{ d.dong }}" data-dong="{{ d.dong }}">{{ d.dong }}{% if d.top1_count %}<b>{{ d.top1_count }}</b>{% endif %}</a>{% endfor %}
+      </span>
+    </div>
+    {% endfor %}
+    <p class="dg-hint">법정동 이름으로 찾기: <a href="/dong/대명동" data-dong="대명동">대명동</a> · <a href="/dong/범어동" data-dong="범어동">범어동</a> · <a href="/dong/봉덕동" data-dong="봉덕동">봉덕동</a> · <a href="/dong/만촌동" data-dong="만촌동">만촌동</a> · <a href="/dong/수성동" data-dong="수성동">수성동</a></p>
+  </details>
+
+  <div class="dong-panel" id="dong-panel">
+    <div class="dp-head">
+      <p class="dp-preview">내 동네 미리보기 · 동을 누르면 이 내용이 그 동으로 바뀝니다</p>
+      <h3 id="dp-title">{{ default_view.district }} {{ default_view.name }}에서 AI가 부른 1위</h3>
+      <p class="dp-sub" id="dp-sub">가까운 역: {% for s in default_view.nearest_stations %}{{ s.name }}역({{ s.line }}호선) 약 {{ (s.distance_m / 1000)|round(1) }}km{% if not loop.last %} · {% endif %}{% endfor %} · <a href="/dong/{{ default_view.name }}">이 동 고정 페이지 →</a></p>
+      <div class="dong-actions">
+        <button type="button" class="btn btn-small" id="copy-summary">이 동 결과 복사</button>
+        <a class="btn btn-small btn-link" id="remind-link" href="/dong/{{ default_view.name }}/remind.ics">매주 월요일 아침 알림(.ics)</a>
+        <span class="copy-done" id="copy-done" role="status" hidden>복사했습니다</span>
+      </div>
+    </div>
+
+    <div class="dp-block">
+      <h4 class="dp-h">이 동의 1위 <span class="dp-count" id="dp-count">{{ default_view.top1_count }}곳</span></h4>
+      <ol class="pin-list" id="dp-pins">
+        {% for n in default_view.top1_names %}
+        <li>
+          <span class="pl-cat">{% set ck = cat_key(n.category_url) %}{% if ck %}<a href="/c/{{ ck }}">{{ n.category }}</a>{% else %}{{ n.category }}{% endif %}</span>
+          <a class="pl-name" href="{{ n.entity_url }}" target="_blank" rel="noopener">{{ n.name }}</a>
+          <span class="pl-score">{{ '%.1f'|format(n.score) }}</span>
+          <a class="deeplink" href="{{ n.category_url }}" target="_blank" rel="noopener">업종 순위 원문</a>
+        </li>
+        {% else %}
+        <li class="pl-empty">이 동에는 위치를 확인한 AI 1위가 없습니다. 아래 ‘가까운 1위’에서 가장 가까운 곳을 보여 드립니다.</li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    <div class="dp-block">
+      <h4 class="dp-h">여기서 가장 가까운 AI 1위 5곳</h4>
+      <table class="near-table" id="dp-near">
+        <thead><tr><th scope="col">업종</th><th scope="col">1위</th><th scope="col">동</th><th scope="col">도보</th><th scope="col">원문</th></tr></thead>
+        <tbody>
+        {% for n in default_view.nearest5 %}
+        <tr>
+          <td>{{ n.category }}</td>
+          <td><a href="{{ n.entity_url }}" target="_blank" rel="noopener">{{ n.name }}</a></td>
+          <td>{{ n.dong }}{% if n.from_here %} <span class="tag-here">이 동</span>{% endif %}</td>
+          <td>{% if n.distance_m == 0 %}이 동 안{% else %}약 {{ (n.distance_m / 1000)|round(1) }}km · {{ n.walk_min }}분{% endif %}</td>
+          <td><a class="deeplink" href="{{ n.category_url }}" target="_blank" rel="noopener">{{ week }}</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="dp-block">
+      <h4 class="dp-h">찾을 때 자주 묻는 다섯 업종</h4>
+      <ul class="watch-list" id="dp-watch">
+        {% for n in default_view.watch5 %}
+        <li>
+          <span class="wl-cat">{% set wk = cat_key(n.category_url) %}{% if wk %}<a href="/c/{{ wk }}">{{ n.category }}</a>{% else %}{{ n.category }}{% endif %}</span>
+          <a class="wl-name" href="{{ n.entity_url }}" target="_blank" rel="noopener">{{ n.name }}</a>
+          <span class="wl-dist">{% if n.distance_m == 0 %}이 동 안{% else %}{{ n.dong }} · 약 {{ (n.distance_m / 1000)|round(1) }}km · 도보 {{ n.walk_min }}분{% endif %}</span>
+          <a class="deeplink" href="{{ n.category_url }}" target="_blank" rel="noopener">원문</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="unmatched-sec">
+  <details>
+    <summary>위치를 확인하지 못한 1위 {{ facts.unmatched_top1 }}곳 (점은 있지만 지도에 꽂지 않음)</summary>
+    <p class="sec-sub">공개 데이터(상가업소정보·심평원 병원정보·교육청 학원 현황·구청 자료)에서 상호와 주소를 확정하지 못한 곳입니다. 추측으로 좌표를 만들지 않았습니다.</p>
+    <ul class="un-list">
+      {% for u in facts.unmatched_top1_names %}
+      <li><span class="un-cat">{{ u.category }}</span> {{ u.name }}</li>
+      {% endfor %}
+    </ul>
+  </details>
+</section>
+
+<script type="application/json" id="bootstrap">{{ bootstrap|tojson }}</script>
+<script type="application/json" id="map-lines">{{ lines|tojson }}</script>
+<script type="application/json" id="stations-json">{{ stations|tojson }}</script>
+{% endblock %}

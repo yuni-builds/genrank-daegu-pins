@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="crumbs" aria-label="경로">
+  <a href="/">지도</a><span aria-hidden="true">/</span><span>업종별</span>
+</nav>
+
+<section class="hero hero-small">
+  <p class="kicker">대구 89개 업종 · {{ week }} · GenRank 지역 지수</p>
+  <h1>업종별로<br>AI 1위 보기</h1>
+  <p class="lede">대구 89개 업종마다 AI가 1~3위로 부른 곳입니다. 업종을 누르면 1~3위의 점수·주소·동과
+  GenRank.com 업종 순위 원문 링크를 봅니다. 1위 위치를 확인한 {{ facts.t1_matched }}곳 중
+  <strong>{{ facts.top2_t1 }}곳({{ facts.top2_t1_share }}%)</strong>이 중구·수성구에 있습니다.
+  <a class="deeplink" href="{{ genrank_daegu }}" target="_blank" rel="noopener">GenRank 대구 지역 지수 ({{ week }})</a></p>
+</section>
+
+{% for g in groups %}
+<section class="di-group">
+  <h2 class="di-district">{{ g.name }} <span class="di-count">{{ g.categories|length }}개 업종</span></h2>
+  <ul class="cat-list">
+    {% for c in g.categories %}
+    <li class="cat-item">
+      <a class="cat-link" href="/c/{{ c.key }}">
+        <span class="cat-name">{{ c.name }}</span>
+        <span class="cat-top">{% if c.top1 %}1위 {{ c.top1 }}<span class="cat-where"> · {{ c.where }}</span>{% endif %}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+
+<p class="about-note">업종 이름과 점수는 GenRank.com 대구 지역 지수({{ week }})에서 옮겼고, 주소·동·좌표는 공공데이터로 맞춘 위치입니다.
+위치를 확인하지 못한 곳은 ‘위치 미확인’으로 적었습니다. AI가 추천한 순위는 품질·판매 순위가 아닙니다.</p>
+{% endblock %}

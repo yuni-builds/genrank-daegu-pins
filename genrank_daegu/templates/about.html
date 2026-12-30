@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero hero-small">
+  <p class="kicker">데이터와 출처</p>
+  <h1>이 숫자는<br>어디서 왔나</h1>
+  <p class="lede">모든 수치는 <a href="{{ genrank_daegu }}" target="_blank" rel="noopener">GenRank.com 지역 지수</a>의
+  <strong>{{ meta.week }}</strong> 측정 결과와 공개된 주소·좌표 데이터를 맞춰 계산했습니다. 측정 주마다 값이 달라지고,
+  AI가 추천한 순위는 품질이나 판매 순위가 아닙니다.</p>
+</section>
+
+<section class="about-sec">
+  <h2>1. GenRank에서 읽은 것</h2>
+  <ul class="about-list">
+    <li><strong>대구 지역 지수</strong> — <a href="{{ genrank_daegu }}" target="_blank" rel="noopener">{{ genrank_daegu }}</a> : 측정 업종 89개, 각 업종 1~3위 {{ stats.daegu.top3_total }}개 항목 ({{ meta.week }})</li>
+    <li><strong>수성구 지역 지수</strong> — <a href="{{ genrank_suseong }}" target="_blank" rel="noopener">{{ genrank_suseong }}</a> : 측정 업종 35개, 각 업종 1~3위 {{ stats['daegu-suseong'].top3_total }}개 항목 ({{ meta.week }})</li>
+    <li>각 업종·업체는 GenRank.com의 업종 페이지(<code>/ko-kr/c/…/r/daegu</code>)와 업체 페이지(<code>/ko-kr/e/…</code>)로 바로 가는 원문 링크를 붙였습니다.</li>
+  </ul>
+  <p class="about-note">수집 경위: {{ meta.collection }} 주간 자동 갱신은
+  <code>scripts/fetch_genrank_api.py</code>가 GenRank API v2(<code>/api/v2/runs</code>, <code>/api/v2/regions</code>, <code>/api/v2/categories</code>,
+  <code>/api/v2/questions/results</code>(질문 묶음), <code>/api/v2/categories/{key}/questions</code>, <code>/api/v2/questions/{slug}/results</code>)로 같은 모양의 스냅샷을 다시 만들도록 해 두었습니다.
+  일일 한도는 00:00 KST에 초기화됩니다. 업종별 1~3위는 <a href="/c">업종별 페이지</a>에서, 동별 도장은 <a href="/dong">동별 목록</a>에서 볼 수 있습니다.</p>
+
+  <h2>2. 주소·좌표를 맞춘 공개 데이터</h2>
+  <ul class="about-list">
+    <li>소상공인시장진흥공단_상가(상권)정보 2026-09 (data.go.kr 15083033, 대구 116,628건) — 상호·도로명주소·행정동·좌표</li>
+    <li>건강보험심사평가원_전국 병의원 및 약국 현황 2026-09 (data.go.kr 15051059) — 병의원·치과·한의원 명칭·주소·좌표</li>
+    <li>대구광역시교육청_학원 및 교습소 현황 2025-12-31 (data.go.kr 15016662) — 학원 주소</li>
+    <li>대구광역시_동물병원 현황 2026-05-22 (15010715) · 어린이집 현황 2025-09 (15069119) · 부동산 중개업소 2026-09 (15069124)</li>
+    <li>기타(대구 노동권익센터, 수성구청년센터, 팔공CC·냉천CC·대구CC, 진밭골 야영장, 금호강 오토캠핑장, 달서별빛캠프, 대구의료원 국화원 장례식장, 대구지방변호사회, 법률구조공단 대구지부, 법무법인 대륜 대구분사무소, 리틀포즈 등) — 각 기관·업체 공개 홈페이지에 적힌 주소</li>
+    <li>OpenStreetMap Overpass — 대구 도시철도 1·2·3호선 역 좌표 ({{ meta.generated_at[:10] }} 조회)</li>
+  </ul>
+  <p class="about-note">매칭은 상호 정규화(띄어쓰기·기호 제거, 지점명·법인명 접두사 처리) + 업종 일치 + 수성구 지수 우선 규칙으로 자동 매칭하고,
+  애매한 건은 사람이 개별 확인했습니다. 주소 문자열에서 행정동을 정하지 못한 건은 상가정보의 법정동→행정동 대응으로 옮겼고,
+  좌표가 없는 공식 주소는 그 동의 중심 좌표로만 찍었습니다(지도에서 정밀도 ‘동 중심’).</p>
+
+  <h2>3. 실측 숫자</h2>
+  <div class="table-scroll" role="region" aria-label="실측 숫자표 (옆으로 스크롤)" tabindex="0">
+  <table class="near-table about-table">
+    <thead><tr><th scope="col">구분</th><th scope="col">전체</th><th scope="col">위치 확인</th><th scope="col">중구</th><th scope="col">수성구</th><th scope="col">두 구 합계</th><th scope="col">남구</th><th scope="col">서구</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>대구 89개 업종 1위</td>
+        <td>{{ stats.daegu.top1_total }}곳</td>
+        <td>{{ stats.daegu.top1_matched }}곳</td>
+        <td>{{ facts.jung.count }}곳 ({{ facts.jung.share }}%)</td>
+        <td>{{ facts.suseong.count }}곳 ({{ facts.suseong.share }}%)</td>
+        <td><strong>{{ facts.top2_t1 }}곳 ({{ facts.top2_t1_share }}%)</strong></td>
+        <td>{{ facts.namgu.count }}곳 ({{ facts.namgu.share }}%)</td>
+        <td>{{ facts.seogu.count }}곳 ({{ facts.seogu.share }}%)</td>
+      </tr>
+      <tr>
+        <td>대구 89개 업종 1~3위</td>
+        <td>{{ stats.daegu.top3_total }}곳</td>
+        <td>{{ stats.daegu.top3_matched }}곳</td>
+        <td>{{ facts.jung3.count }}곳 ({{ facts.jung3.share }}%)</td>
+        <td>{{ facts.suseong3.count }}곳 ({{ facts.suseong3.share }}%)</td>
+        <td><strong>{{ facts.top2_t3 }}곳 ({{ facts.top2_t3_share }}%)</strong></td>
+        <td>{{ facts.namgu.count }}곳</td>
+        <td>{{ facts.seogu.count }}곳</td>
+      </tr>
+      <tr>
+        <td>수성구 35개 업종 1위</td>
+        <td>{{ stats['daegu-suseong'].top1_total }}곳</td>
+        <td>{{ stats['daegu-suseong'].top1_matched }}곳</td>
+        <td>—</td>
+        <td>{{ facts.suseong_t1_in_suseong }}곳 (100%)</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="about-note">구별 상세 (대구 1위, 위치 확인 {{ stats.daegu.top1_matched }}곳 기준):
+  {% for x in stats.daegu.top1_by_district %}{{ x.district }} {{ x.count }}곳({{ x.share }}%){% if not loop.last %} · {% endif %}{% endfor %}.</p>
+  <p class="about-note">동별 상위 (대구 1위): {% for x in stats.daegu.top1_by_dong[:8] %}{{ x.dong }} {{ x.count }}곳{% if not loop.last %} · {% endif %}{% endfor %}.</p>
+
+  <h2>4. 한계와 읽는 법</h2>
+  <ul class="about-list">
+    <li>위치를 확인하지 못한 1위 {{ facts.unmatched_top1 }}곳은 지도에 꽂지 않았고, 비율 계산에서도 뺐습니다(분모 = 위치 확인 {{ stats.daegu.top1_matched }}곳). 미확인 목록은 <a href="/">첫 화면</a> 아래쪽에 있습니다.</li>
+    <li>상가(상권)정보에 없는 업체(예: 온라인 과외 플랫폼 ‘김과외·숨고’, 여러 지점이 있는 브랜드의 대표 지점)는 위치를 특정할 수 없어 미확인으로 두었습니다.</li>
+    <li>지점이 여러 개인 이름(예: 크린토피아)은 어느 지점을 AI가 불렀는지 알 수 없어 제외했습니다.</li>
+    <li>‘수성구’ 안에서 물은 35개 업종과 ‘대구’ 전체에서 물은 89개 업종은 질문이 다릅니다. 두 목록을 합쳐 세지 않았습니다.</li>
+    <li>도보 시간은 직선거리 × 1.3(도로 우회) ÷ 분당 80m로 계산한 어림값입니다.</li>
+  </ul>
+
+  <h2>5. GenRank API v2 경로 (주간 갱신용)</h2>
+  <pre class="code-block">GET https://www.genrank.com/api/v2/runs?language=ko&amp;scope=regional&amp;weeks=4
+GET https://www.genrank.com/api/v2/regions?language=ko
+GET https://www.genrank.com/api/v2/categories?language=ko&amp;limit=1000
+GET https://www.genrank.com/api/v2/questions/results?language=ko&amp;slugs={leaf}--{daegu|daegu-suseong},…
+GET https://www.genrank.com/api/v2/categories/{key}/questions?language=ko&amp;region_id={daegu|daegu-suseong}
+GET https://www.genrank.com/api/v2/questions/{slug}/results?language=ko&amp;region_id={region}&amp;week={week_start}
+GET https://www.genrank.com/api/v2/entities/search?q={name}&amp;language=ko&amp;region_id={region}
+GET https://www.genrank.com/api/v2/entities/{id}/overview?language=ko
+GET https://www.genrank.com/api/v2/models?language=ko&amp;scope=regional</pre>
+  <p class="about-note">갱신: <code>GENRANK_API_KEY=... bash scripts/weekly_refresh.sh</code> (수집 → 스냅샷 → OG → 테스트). 새 측정 주는 일요일 00:00 KST에 시작됩니다.</p>
+</section>
+{% endblock %}

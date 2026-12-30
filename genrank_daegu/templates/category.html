@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="crumbs" aria-label="경로">
+  <a href="/">지도</a><span aria-hidden="true">/</span><a href="/c">업종별</a><span aria-hidden="true">/</span><span>{{ view.name }}</span>
+</nav>
+
+<section class="hero hero-small">
+  <p class="kicker">{{ view.group }} · 대구 {{ week }} · GenRank 지역 지수</p>
+  <h1>{{ view.name }}에서<br>AI가 부른 1~3위</h1>
+  <p class="lede">
+    {% if view.top1 %}
+    대구 89개 업종 중 {{ view.name }}에서 AI가 1위로 부른 곳은 <strong>{{ view.top1.name }}</strong>({{ '%.1f'|format(view.top1.score) }})입니다.
+    {% if view.top1.dong %}{{ view.top1.district }} {{ view.top1.dong }}에 있습니다.{% else %}위치는 확인하지 못했습니다.{% endif %}
+    1~3위 {{ view['items']|length }}곳 중 {{ view.located_count }}곳의 위치를 확인했습니다.
+    {% endif %}
+    <a class="deeplink" href="{{ view.url }}" target="_blank" rel="noopener">GenRank {{ view.name }} 대구 원문 ({{ week }})</a>
+  </p>
+</section>
+
+<section class="dong-panel">
+  <div class="dp-block">
+    <h2 class="dp-h">{{ view.name }} 1~3위 <span class="dp-count">{{ view['items']|length }}곳</span></h2>
+    <ol class="pin-list">
+      {% for it in view['items'] %}
+      <li>
+        <span class="pl-cat">{{ it.rank }}위</span>
+        <a class="pl-name" href="{{ it.entity_url }}" target="_blank" rel="noopener">{{ it.name }}</a>
+        <span class="pl-score">{{ '%.1f'|format(it.score) }}</span>
+        <span class="pl-where">{% if it.dong %}{{ it.district }} {{ it.dong }}{% if it.address %} · {{ it.address }}{% endif %}{% if it.precision == 'dong' %} <span class="tag-here">동 중심</span>{% endif %}{% else %}위치 미확인{% endif %}</span>
+        <a class="deeplink" href="{{ it.category_url }}" target="_blank" rel="noopener">GenRank 업종 순위 원문</a>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+
+  {% if view.suseong_items %}
+  <div class="dp-block">
+    <h2 class="dp-h">수성구에서 따로 물은 {{ view.name }} <span class="dp-count">{{ view.suseong_items|length }}곳</span></h2>
+    <ol class="pin-list">
+      {% for it in view.suseong_items %}
+      <li>
+        <span class="pl-cat">{{ it.rank }}위</span>
+        <a class="pl-name" href="{{ it.entity_url }}" target="_blank" rel="noopener">{{ it.name }}</a>
+        <span class="pl-score">{{ '%.1f'|format(it.score) }}</span>
+        <span class="pl-where">{% if it.dong %}{{ it.district }} {{ it.dong }}{% if it.address %} · {{ it.address }}{% endif %}{% else %}위치 미확인{% endif %}</span>
+        <a class="deeplink" href="{{ it.category_url }}" target="_blank" rel="noopener">GenRank 수성구 업종 순위 원문</a>
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="about-note">‘대구’ 전체에서 물은 순위와 ‘수성구’ 안에서 따로 물은 순위는 질문이 달라 합쳐 세지 않았습니다.
+    <a href="{{ view.suseong_url }}" target="_blank" rel="noopener">GenRank {{ view.name }} 수성구 원문 ({{ week }})</a></p>
+  </div>
+  {% endif %}
+
+  {% if view.dongs %}
+  <div class="dp-block">
+    <h2 class="dp-h">이 업종 1위가 있는 동</h2>
+    <div class="chips">
+      {% for d in view.dongs %}
+      <a class="chip" href="/dong/{{ d.dong }}">{{ d.dong }}<span class="chip-n">{{ d.district }}</span></a>
+      {% endfor %}
+    </div>
+    <p class="about-note">동을 누르면 그 동의 AI 1위 전체를 도장으로 봅니다. <a href="/">대구 지도로 돌아가기 →</a></p>
+  </div>
+  {% endif %}
+
+  {% if view.siblings %}
+  <div class="dp-block">
+    <h2 class="dp-h">같은 분야({{ view.group }}) 다른 업종</h2>
+    <div class="chips">
+      {% for s in view.siblings %}
+      <a class="chip chip-small" href="/c/{{ s.key }}">{{ s.name }}<span class="chip-n">{{ s.top1 }}</span></a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <p class="back-line"><a href="/c">← 업종별 목록 전체</a> · <a href="/">대구 지도에서 동 고르기</a> · <a href="/about">데이터와 출처</a></p>
+</section>
+{% endblock %}

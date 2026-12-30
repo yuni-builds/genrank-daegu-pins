@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: genrank-daegu-pins
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --preload --workers 1 --threads 4 --timeout 30 --bind 0.0.0.0:$PORT run:app
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.5"

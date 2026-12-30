@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ title }}</title>
+<meta name="description" content="{{ description }}">
+<link rel="canonical" href="{{ canonical }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site_name }}">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:image" content="{{ og_image }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ title }}">
+<meta name="twitter:description" content="{{ description }}">
+<meta name="twitter:image" content="{{ og_image }}">
+<meta name="theme-color" content="#f6f1e7">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="page-{{ page|default('map') }}">
+<a class="skip" href="#main">본문으로</a>
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">{{ site_name }}</span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="/">지도</a>
+      <a href="/dong">동별로</a>
+      <a href="/c">업종별</a>
+      <a href="/about">데이터·출처</a>
+    </nav>
+  </div>
+  <div class="wrap week-line">
+    <span class="week-chip">측정 주 {{ week }}</span>
+    <span class="source-note">출처: <a href="{{ genrank_daegu }}" target="_blank" rel="noopener">GenRank.com</a> 지역 지수</span>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+{% block content %}{% endblock %}
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-lead"><strong>출처: GenRank.com</strong> (지역 지수 API·공개 페이지, 측정 주 {{ week }}). AI가 추천한 순위는 품질이나 판매 순위가 아니며, 측정 주마다 달라집니다.</p>
+    <p class="foot-links">
+      <a href="{{ genrank_daegu }}" target="_blank" rel="noopener">GenRank 대구 지역 지수</a>
+      <span aria-hidden="true">·</span>
+      <a href="{{ genrank_suseong }}" target="_blank" rel="noopener">수성구 지역 지수</a>
+      <span aria-hidden="true">·</span>
+      <a href="/c">업종별 1~3위</a>
+      <span aria-hidden="true">·</span>
+      <a href="/about">수집 방법과 출처</a>
+    </p>
+    <p class="foot-meta">스냅샷 생성 {{ generated_at }} · 측정 주 {{ week }} · 주소·좌표: 소상공인시장진흥공단 상가(상권)정보 외 공공데이터, OSM</p>
+  </div>
+</footer>
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

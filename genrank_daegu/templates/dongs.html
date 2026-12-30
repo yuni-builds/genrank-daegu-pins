@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero hero-small">
+  <p class="kicker">동별로 보기 · GenRank 지역 지수 {{ week }}</p>
+  <h1>대구 동별<br>AI 1위 지도</h1>
+  <p class="lede">대구 89개 업종에서 AI가 1위로 부른 곳을 동별로 모았습니다. 동을 고르면
+  <em>“이 동에서 AI가 부른 1위: N곳”</em> 도장과 여기서 가장 가까운 1위 5곳이 열립니다.
+  위치를 확인한 1위는 {{ facts.t1_matched }}곳(전체 89곳)이고, 이 가운데 {{ facts.top2_t1 }}곳({{ facts.top2_t1_share }}%)이 중구·수성구에 있습니다.</p>
+  <p class="lede-src">출처: <a href="{{ genrank_daegu }}" target="_blank" rel="noopener">GenRank.com 대구 지역 지수</a> · <a href="{{ genrank_suseong }}" target="_blank" rel="noopener">수성구 지역 지수</a> ({{ week }})</p>
+</section>
+
+<section class="dong-index">
+  {% for district, rows in dong_groups %}
+  <div class="di-group">
+    <h2 class="di-district">{{ district }} <span class="di-count">{{ rows|length }}개 동</span></h2>
+    <ul class="di-list">
+      {% for d in rows %}
+      <li>
+        <a class="di-link{% if d.top1_count %} has{% endif %}" href="/dong/{{ d.dong }}">
+          <span class="di-dong">{{ d.dong }}</span>
+          <span class="di-stamp">AI 1위 <b>{{ d.top1_count }}</b>곳</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+  <p class="di-alias">법정동 이름으로 묶어 보기: <a href="/dong/대명동">대명동</a> · <a href="/dong/범어동">범어동</a> · <a href="/dong/봉덕동">봉덕동</a> · <a href="/dong/만촌동">만촌동</a> · <a href="/dong/수성동">수성동</a></p>
+</section>
+{% endblock %}
