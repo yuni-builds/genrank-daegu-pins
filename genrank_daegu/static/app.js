@@ -221,6 +221,8 @@
   function applyView(v) {
     currentName = v.name;
     lastView = v;
+    // 동을 바꾸면 이전에 열어 둔 다른 동 핀의 상세 카드는 닫는다
+    if (pd) pd.hidden = true;
     try { document.title = v.name + "에서 AI가 부른 1위: " + v.top1_count + "곳 | 대구 89, 핀 꽂기"; } catch (e) {}
     var stamp = document.getElementById("stamp");
     var sc = document.getElementById("stamp-count");
